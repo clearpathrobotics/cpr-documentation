@@ -102,6 +102,20 @@ const config = {
         remarkPlugins: [remarkMath],
         rehypePlugins: [rehypeKatex],
         showLastUpdateTime: true,
+        lastVersion: "ros2jazzy",
+        includeCurrentVersion: false,
+        versions: {
+          ros2jazzy: {
+            label: "ROS 2 Jazzy",
+            path: "ros2jazzy",
+            banner: "none",
+          },
+          ros1noetic: {
+            label: "ROS 1 Noetic",
+            path: "",
+            banner: "none",
+          },
+        },
       },
     ],
     [
@@ -180,8 +194,7 @@ const config = {
             docsPluginId: "outdoornav_user_manual",
           },
           {
-            type: "doc",
-            docId: "index",
+            type: "docsVersion",
             label: "IndoorNav",
             position: "left",
             docsPluginId: "indoornav_user_manual",
@@ -204,6 +217,12 @@ const config = {
             position: 'right',
             dropdownActiveClassDisabled: true,
             docsPluginId: "outdoornav_user_manual",
+          },
+          {
+            type: 'docsVersionDropdown',
+            position: 'right',
+            dropdownActiveClassDisabled: true,
+            docsPluginId: "indoornav_user_manual",
           },
           {
             to: "about",
