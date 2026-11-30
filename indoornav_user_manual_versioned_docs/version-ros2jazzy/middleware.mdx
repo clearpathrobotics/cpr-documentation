@@ -1,0 +1,137 @@
+---
+title: Remote ROS Connections
+sidebar_position: 2
+---
+
+Use the same middleware implementation and ROS domain ID on the robot and
+remote computer. These settings are needed for RViz2 and remote ROS CLI tools;
+Foxglove's WebSocket connection does not require them.
+
+## Zenoh
+
+Zenoh provides a TCP connection through the robot's router, making it suitable
+for wireless and routed networks.
+
+### Robot configuration
+
+Install the RMW package:
+
+```bash
+sudo apt install ros-jazzy-rmw-zenoh-cpp
+```
+
+Merge the following into `/etc/clearpath/robot.yaml`:
+
+```yaml
+system:
+  ros2:
+    middleware:
+      implementation: rmw_zenoh_cpp
+```
+
+Restart the robot service while the robot is stopped:
+
+```bash
+sudo systemctl restart clearpath-robot.service
+ss -tlnp | grep 7447
+```
+
+The router must listen on a network-accessible address, not only
+`127.0.0.1:7447`.
+
+### Remote computer
+
+Install the RMW and template-rendering utility:
+
+```bash
+sudo apt install ros-jazzy-rmw-zenoh-cpp gettext-base
+```
+
+Follow the [RViz2 connection sequence](./visualization.mdx#rviz2) with `zenoh`.
+The connector renders the session configuration, selects the RMW, and clears
+conflicting DDS environment variables. It may request sudo access to add the
+robot hostname to `/etc/hosts`; resolve any conflicting hostname entry first.
+
+### SSH tunnel
+
+If a reachable SSH host can access the robot's router, the connector can create
+a tunnel through that host:
+
+```bash
+export ROS_DOMAIN_ID=0
+source <workspace>/src/clearpath_indoor_navigation/middleware/connect_robot.sh zenoh \
+  --ssh-tunnel <user>@<ssh_host> --ssh-port <ssh_port> \
+  --router-ip <robot_router_ip> --local-port 17447
+source <workspace>/install/setup.bash
+ros2 launch clearpath_indoor_navigation rviz_navigation.launch.py namespace:=$ROBOT_NAMESPACE
+```
+
+Replace all placeholders and use the robot's domain ID. The upstream defaults
+are SSH port `1122` and router `192.168.131.1:7447`; specify the values for your
+network rather than assuming these defaults apply.
+
+Close the managed tunnel from the same terminal when finished:
+
+```bash
+cpr_zenoh_tunnel_stop
+```
+
+### Troubleshooting
+
+- If namespace discovery fails, check router reachability on TCP port `7447`.
+- If topics appear without data, check that both hosts use `rmw_zenoh_cpp`.
+- Loopback peer connection warnings can indicate a Zenoh session in `peer`
+  mode. The router-based connection requires `client` mode.
+
+## Cyclone DDS
+
+Cyclone DDS requires bidirectional DDS UDP connectivity between the computers;
+opening a single TCP port is insufficient. Use Zenoh when the network cannot
+support direct DDS communication.
+
+### Robot configuration
+
+```bash
+sudo apt install ros-jazzy-rmw-cyclonedds-cpp
+```
+
+Install a Cyclone DDS profile appropriate to the robot and its network at
+`/etc/clearpath/cyclonedds.xml`. The upstream repository supplies a
+[J100 example](https://gitlab.clearpathrobotics.com/cpr-indoornav/clearpath_indoor_navigation/-/blob/ros2/config/j100/cyclonedds.xml);
+do not assume that equivalent files exist for every model.
+
+Merge these settings into `/etc/clearpath/robot.yaml`:
+
+```yaml
+system:
+  ros2:
+    middleware:
+      implementation: rmw_cyclonedds_cpp
+      profile: /etc/clearpath/cyclonedds.xml
+```
+
+Restart the service and verify its generated environment:
+
+```bash
+sudo systemctl restart clearpath-robot.service
+grep -E 'RMW_IMPLEMENTATION|CYCLONEDDS_URI' /etc/clearpath/setup.bash
+```
+
+### Remote computer
+
+```bash
+sudo apt install ros-jazzy-rmw-cyclonedds-cpp gettext-base iproute2
+```
+
+Use the [RViz2 connection sequence](./visualization.mdx#rviz2) with
+`cyclone_dds`. The connector selects the local network interface and generates
+a unicast-discovery profile. Re-source it after a network address change.
+
+### Troubleshooting
+
+- Participant-index exhaustion requires reviewing `MaxAutoParticipantIndex`
+  in the robot's Cyclone configuration.
+- Missing maps or costmaps can indicate an insufficient `MaxMessageSize` on
+  the transmitting robot.
+- For discovery failures, check that the robot advertises an address reachable
+  from the remote computer and that the configured network interface is correct.

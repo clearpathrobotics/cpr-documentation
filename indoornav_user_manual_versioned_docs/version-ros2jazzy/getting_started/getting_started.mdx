@@ -1,0 +1,54 @@
+---
+title: Getting Started
+sidebar_position: 1
+---
+
+Robots configured with the indoor navigation package come pre-installed with
+the necessary software and configured for indoor navigation out of the box.
+
+## Set Up Middleware
+
+For RViz2 or remote ROS command-line tools, configure the same ROS middleware
+and domain ID on the robot and remote computer. Choose Zenoh for a routed or
+wireless connection, or Cyclone DDS when the network supports bidirectional
+DDS traffic. Foxglove's WebSocket connection does not require this setup.
+
+See [Remote ROS Connections](../middleware.mdx) for configuration and
+troubleshooting. The guide also includes a script for configuring the remote ROS
+connection.
+
+## Visualization
+
+Use Foxglove or RViz2 to monitor the robot's environment, state, map, sensor data,
+pose, and planned path. Foxglove connects through a WebSocket without requiring ROS
+on the remote computer. RViz2 requires ROS 2 Jazzy and the same middleware configured
+in the previous section.
+
+Follow the [Visualization guide](../visualization.mdx) to connect and prepare
+the displays.
+
+## Mapping
+
+Enable SLAM in the robot configuration, restart the robot service, and drive
+through the environment while monitoring the map. Save the finished map and
+rebuild the package so it is available for localization.
+
+See [Mapping](../autonomy/mapping.mdx) for the complete procedure.
+
+## Navigation
+
+Select the saved map and disable SLAM, then restart the robot service. Set the
+initial pose and check that sensor data aligns with the map before sending a
+goal. Keep the operating area clear and be ready to stop the robot.
+
+See [Navigation](../autonomy/navigation.mdx) for localization and goal-setting
+steps.
+
+## Autonomy Configuration
+
+The autonomy settings select mapping or localization, the map file, lidar
+source, and navigation behavior tree. Model-specific files contain further
+planner, controller, and costmap settings.
+
+Review [Autonomy Configuration](../autonomy/configuration.mdx) for the
+parameters and model-specific paths.

@@ -1,0 +1,98 @@
+---
+title: Configure
+sidebar_position: 2
+---
+
+:::caution Internal installation
+
+These instructions are for internal installation purposes and are intended
+only for trained Clearpath Robotics, a Rockwell Automation company,
+integrators. They may not work outside the supported installation environment.
+
+:::
+
+Complete [Install](./install.mdx) before configuring the sensors and robot.
+
+:::warning Robot configuration
+
+Back up `/etc/clearpath/robot.yaml` before making changes. Retain the robot's
+actual serial numbers and hardware configuration. Keep the operating area clear
+and the robot stopped while restarting its software.
+
+:::
+
+## Configure sensors
+
+### Hokuyo URG
+
+The reference configuration assigns `192.168.131.20` to the front scanner and
+`192.168.131.21` to the rear scanner. Skip address assignment if both scanners
+already use those addresses.
+
+For an unconfigured scanner, connect only one scanner at a time to avoid an
+address conflict. Ensure the computer can reach its factory address
+`192.168.0.10`.
+
+With only the front scanner connected:
+
+```bash
+ping -c 3 192.168.0.10
+python3 ~/colcon_ws/src/clearpath_indoor_navigation/config/hokuyo/set_front_ip.py
+ping -c 3 192.168.131.20
+```
+
+Disconnect the front scanner and connect the rear scanner:
+
+```bash
+ping -c 3 192.168.0.10
+python3 ~/colcon_ws/src/clearpath_indoor_navigation/config/hokuyo/set_rear_ip.py
+ping -c 3 192.168.131.21
+```
+
+Reconnect both scanners after confirming their new addresses.
+
+### Seyond Robin W
+
+The supplied Seyond Debian package targets amd64 computers. On compatible
+hardware, install it and verify its package status:
+
+```bash
+sudo dpkg -i ~/colcon_ws/src/clearpath_indoor_navigation/install/seyond-ros2-jazzy-3.102.7-rv3.5.8-x86.deb
+dpkg -s seyond-jazzy-driver
+```
+
+### Other sensors
+
+The upstream README lists Ouster OS1 but does not yet provide its setup
+procedure. Use the applicable sensor documentation and the robot's configuration
+rather than applying the Hokuyo or Seyond steps to other hardware.
+
+## Configure the robot
+
+Edit `/etc/clearpath/robot.yaml` using the matching upstream example as a
+reference:
+
+| Platform   | Example                                                                                                                                              |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| J100       | [J100 configuration](https://gitlab.clearpathrobotics.com/cpr-indoornav/clearpath_indoor_navigation/-/blob/ros2/config/j100/robot.yaml)              |
+| A300, 2WD  | [A300 2WD configuration](https://gitlab.clearpathrobotics.com/cpr-indoornav/clearpath_indoor_navigation/-/blob/ros2/config/a300/diff_2wd/robot.yaml) |
+| A300, 4WD  | [A300 4WD configuration](https://gitlab.clearpathrobotics.com/cpr-indoornav/clearpath_indoor_navigation/-/blob/ros2/config/a300/diff_4wd/robot.yaml) |
+| R100, omni | [R100 omni configuration](https://gitlab.clearpathrobotics.com/cpr-indoornav/clearpath_indoor_navigation/-/blob/ros2/config/r100/omni/robot.yaml)    |
+| DD150      | [DD150 configuration](https://gitlab.clearpathrobotics.com/cpr-indoornav/clearpath_indoor_navigation/-/blob/ros2/config/dd150/robot.yaml)            |
+
+Review the example's `system` section and substitute the correct identifiers,
+network settings, and serial numbers. Merge the applicable settings for:
+
+- `platform.enable_ekf` and `platform.enable_foxglove_bridge`
+- `platform.mcu`, `platform.drivetrain`, and `platform.battery`
+- `platform.extras`, including the indoor navigation launch entry
+- `sensors.imu`, `sensors.lidar2d`, and `sensors.lidar3d`, as installed
+- `autonomy.indoor`
+
+Set `autonomy.indoor.lidar_source` to `2d` or `3d`. The selected sensor type must
+exist in the sensor configuration or navigation launch will fail. Selecting
+`2d` also uses a second configured 2D scanner in the costmaps.
+
+Reboot the robot after completing the initial configuration, then reconnect
+over SSH. Continue with [visualization](../visualization.mdx) before mapping or
+sending navigation goals.

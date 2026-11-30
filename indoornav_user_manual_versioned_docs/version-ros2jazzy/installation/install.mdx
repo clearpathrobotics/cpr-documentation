@@ -1,0 +1,50 @@
+---
+title: Install
+sidebar_position: 1
+---
+
+:::caution Internal installation
+
+These instructions are for internal installation purposes and are intended
+only for trained Clearpath Robotics, a Rockwell Automation company,
+integrators. They may not work outside the supported installation environment.
+
+:::
+
+These instructions assume a robot with the Clearpath ROS 2 Jazzy software
+installed, a configured ROS environment, and working SSH access. Building the
+package requires Git, rosdep, and colcon. Use the robot account for the commands
+below.
+
+## Install the navigation package
+
+:::caution Upstream installer
+
+At the source revision referenced by this manual, the installer expects a
+different checkout directory from the README and performs a system-wide package
+upgrade. The explicit source-build steps below avoid those operations.
+
+:::
+
+Clone the ROS 2 branch into the robot's workspace:
+
+```bash
+mkdir -p ~/colcon_ws/src
+git clone --branch ros2 https://gitlab.clearpathrobotics.com/cpr-indoornav/clearpath_indoor_navigation.git \
+  ~/colcon_ws/src/clearpath_indoor_navigation
+```
+
+If that checkout already exists, use it rather than cloning over it. Resolve any
+local changes before updating it.
+
+Install dependencies and build:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+cd ~/colcon_ws
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install --packages-up-to clearpath_indoor_navigation --event-handlers console_direct+
+source install/setup.bash
+```
+
+Continue with [Configure](./configure.mdx) to set up the sensors and robot.
