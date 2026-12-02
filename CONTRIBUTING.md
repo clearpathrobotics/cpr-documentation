@@ -104,7 +104,7 @@ This example took 2 minutes and 14 seconds to deploy.
       _(such as a technical term, brand name, or Canadian English spelling)_, add it to `.cspell/clearpath-dictionary.txt`.
 
   9.  When ready, publish your branch on GitHub, and submit a Pull Request to merge your changes into the _development_ branch.
-      Pull Requests to the _production_ branch will not merged.
+      Pull Requests to the _production_ branch will not be merged.
       Also note that this GitHub repository has branch protection rules, that prevent you from committing directly to _production_ and _development_.
       The Pull Request will automatically request reviews from people listed in the codeowners file, but you can also add more reviewers.
       PRs opened by organization members are automatically assigned to the author.
