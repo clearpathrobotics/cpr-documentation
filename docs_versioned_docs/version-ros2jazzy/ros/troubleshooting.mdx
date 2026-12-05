@@ -132,10 +132,10 @@ This command will print the `clearpath_firmware` package's meta-data:
 The `version` tag near the top should match the `firmware_version` field of the MCU status message.
 In this case, both are `2.4.1`, indicating the latest firmware is installed.
 
-## `robot.yaml` is invalid after upgrading from Jazzy to Humble
+## `robot.yaml` is invalid after upgrading from Humble to Jazzy
 
 An invalid `robot.yaml` file may result in one or more of the `clearpath-*` systemd jobs to crash
-or for the simulation to fail to start. Check the ROS output for errors errors with any of the
+or for the simulation to fail to start. Check the ROS output for errors with any of the
 following prefixes:
 
 - `generate_description`
