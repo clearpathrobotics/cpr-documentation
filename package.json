@@ -38,7 +38,7 @@
     "@docusaurus/types": "^3.10.2",
     "@types/react": "^19.3.3",
     "cspell": "^10.7.0",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "typescript": "^7.0.2"
   },
   "engines": {
