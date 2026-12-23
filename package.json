@@ -36,7 +36,7 @@
     "@docusaurus/module-type-aliases": "^3.10.2",
     "@docusaurus/tsconfig": "^3.10.2",
     "@docusaurus/types": "^3.10.2",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "cspell": "^10.7.0",
     "prettier": "^3.10.2",
     "typescript": "^7.0.2"
